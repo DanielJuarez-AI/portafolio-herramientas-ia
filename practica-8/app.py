@@ -28,10 +28,10 @@ demo = gr.Interface(
     inputs=gr.Image(type="pil"),
     outputs=[
         gr.Label(num_top_classes=3),
-        gr.Textbox(label="Tiempo en CPU"),
+        gr.Textbox(label="Tiempo de respuesta"),
     ],
     title="¿Qué hay en la foto?",
-    description="MobileNetV2 (14 MB) corriendo en mi computadora. Conoce 1,000 categorías de ImageNet, con nombres en inglés.",
+    description="MobileNetV2 (14 MB) corriendo en Hugging Face Spaces con ZeroGPU. Conoce 1,000 categorías de ImageNet, con nombres en inglés.",
     examples=["ejemplos/carro.jpg", "ejemplos/mi-foto.jpg"],
     cache_examples=False,
 )
