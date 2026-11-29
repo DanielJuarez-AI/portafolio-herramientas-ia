@@ -34,26 +34,26 @@ python app.py
 
 | Modelo | Identificador | Tarea | Licencia |
 |---|---|---|---|
-| Clasificador de imágenes (MobileNetV2) | [`google/mobilenet_v2_1.0_224`](https://huggingface.co/google/mobilenet_v2_1.0_224) | `image-classification` | `other` (ver Model Card) |
+| Clasificador de imágenes (MobileNetV2) | [`google/mobilenet_v2_1.0_224`](https://huggingface.co/google/mobilenet_v2_1.0_224) | `image-classification` | `other`|
 | Traductor inglés → español (MarianMT) | [`Helsinki-NLP/opus-mt-en-es`](https://huggingface.co/Helsinki-NLP/opus-mt-en-es) | `translation` (vía `AutoTokenizer` y `AutoModelForSeq2SeqLM`) | `apache-2.0` |
 
 ## Tres traducciones que salieron mal y por qué
 
-Al probar el traductor directamente sobre las etiquetas reales de ImageNet que devuelve MobileNetV2, se observaron los siguientes errores:
+Al probar la app y meter algunas etiquetas reales de ImageNet en el traductor, hubo varias traducciones raras o literales. Estas fueron tres que salieron mal:
 
-| Etiqueta original en inglés (ImageNet) | Traducción obtenida del modelo | Traducción esperada en español |
+| Etiqueta original en inglés (ImageNet) | Qué devolvió el traductor | Qué debería decir en español |
 |---|---|---|
 | `hip, rose hip, rosehip` | `cadera, rosada, rosada` | `escaramujo (fruto del rosal silvestre)` |
-| `beach wagon, station wagon, wagon, estate car, beach waggon, station waggon, waggon` | `vagón de playa, vagón de estación, vagón, coche de propiedad, waggon playa, waggon estación, waggon` | `camioneta familiar, vagoneta, guayín` |
-| `bow tie, bow-tie, bowtie` | `corbata de arco, corbata de arco, corbata de arco` | `corbata de moño, moño, pajarita` |
+| `beach wagon, station wagon, wagon, estate car, beach waggon, station waggon, waggon` | `vagón de playa, vagón de estación, vagón, coche de propiedad, waggon playa, waggon estación, waggon` | `camioneta familiar, vagoneta o guayín` |
+| `bow tie, bow-tie, bowtie` | `corbata de arco, corbata de arco, corbata de arco` | `corbata de moño, moño o pajarita` |
 
 ### Explicación de por qué fallaron
 
-1. **`hip, rose hip, rosehip` → `cadera, rosada, rosada`** *(salió al probar `ejemplos/mi-foto.jpg`)*:
-   Ocurre por **polisemia y falta de contexto oracional**. En inglés, `hip` por sí solo significa «cadera» (anatomía), pero dentro del término compuesto `rose hip` / `rosehip` se refiere al fruto rojo del rosal silvestre (*escaramujo*). Como la etiqueta es solo una lista de palabras sueltas separadas por comas, el modelo traduce `hip` literalmente como «cadera» y asocia `rose` con el color «rosada».
+1. **`hip, rose hip, rosehip` → `cadera, rosada, rosada`** *(me salió con `ejemplos/mi-foto.jpg`)*:
+   Como la etiqueta no viene en una oración completa sino como palabras sueltas separadas por comas, el traductor no sabe de qué estamos hablando. Tomó `hip` por su significado más común en inglés («cadera») en lugar de entender que `rose hip` es un fruto, y confundió `rose` con el color «rosada».
 
-2. **`beach wagon, station wagon, wagon, estate car, beach waggon, station waggon, waggon` → `vagón de playa, vagón de estación, vagón, coche de propiedad, waggon playa, waggon estación, waggon`** *(salió al probar `ejemplos/carro.jpg`)*:
-   Se debe a una **traducción literal palabra por palabra de expresiones compuestas del ámbito automotriz** y a **términos poco frecuentes**. Sin una oración alrededor que indique que habla de un automóvil familiar, el modelo traduce `station wagon` como «vagón de estación» (de tren) y `estate car` como «coche de propiedad» (*estate* = bienes/propiedad). Además, deja sin traducir la grafía británica antigua `waggon` porque casi no aparece en su corpus moderno de entrenamiento.
+2. **`beach wagon, station wagon, ...` → `vagón de playa, vagón de estación, ...`** *(me salió con `ejemplos/carro.jpg`)*:
+   Aquí tradujo casi palabra por palabra sin captar que son nombres de carros en inglés. Por ejemplo, `station wagon` lo dejó como «vagón de estación» (como si fuera de tren) y `estate car` como «coche de propiedad». Además, `waggon` con doble `g` es una forma vieja del inglés británico y ni siquiera la tradujo.
 
 3. **`bow tie, bow-tie, bowtie` → `corbata de arco, corbata de arco, corbata de arco`**:
-   También falla por **polisemia en palabras compuestas sin contexto**. El sustantivo `bow` puede significar «arco», «proa», «reverencia» o «moño/lazo». Al recibir únicamente el nombre de la clase de ImageNet sin contexto de vestimenta, MarianMT selecciona la acepción más común de `bow` («arco») y arma la traducción literal «corbata de arco» en lugar de «corbata de moño» o «pajarita».
+   En inglés `bow` puede ser tanto un arco como un moño. Sin nada de contexto alrededor que le indique que es ropa, el modelo se fue por la traducción más literal («arco») y terminó armando «corbata de arco» en vez de «corbata de moño» o «pajarita».
