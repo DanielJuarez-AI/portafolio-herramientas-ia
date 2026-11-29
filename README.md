@@ -13,6 +13,7 @@ Estudio **Ingeniería en Inteligencia Artificial** en la Ibero León y me intere
 - [Un modelo en mi computadora: entornos virtuales y VS Code (Práctica 6)](practica-6/demo.ipynb)
 - [Mi primera app con Gradio y Copilot (Práctica 7)](practica-7/app.py)
 - [Mi app lista para internet (Práctica 8)](practica-8/app.py)
+- [Extra Parcial III: Dos modelos en una app (Opción B)](extra-parcial-3/README.md)
 
 ## Mi app en internet
 
