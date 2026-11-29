@@ -1,0 +1,6 @@
+gradio==6.32.0
+pillow==13.0.0
+sacremoses==0.2.0
+sentencepiece==0.2.3
+torch==2.15.0
+transformers==5.24.1
